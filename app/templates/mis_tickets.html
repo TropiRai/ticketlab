@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import chip_estado, chip_urgencia %}
+{% block titulo %}Mis solicitudes{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">Mis solicitudes</h1>
+  <a class="btn btn-tl" href="{{ url_for('tickets.nuevo') }}">+ Nuevo aviso</a>
+</div>
+{% if not tickets %}
+  <div class="tl-card text-center text-secondary">Aún no tiene solicitudes. Use «Nuevo aviso» para registrar una falla.</div>
+{% endif %}
+<div class="d-grid gap-2">
+{% for t in tickets %}
+  <a class="tl-card text-decoration-none text-reset" href="{{ url_for('tickets.detalle', ticket_id=t.id) }}">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <b>#{{ t.id }} · {{ t.categoria.nombre }}{% if t.equipo %} · {{ t.equipo }}{% endif %}</b>
+      <span>{{ chip_estado(t.estado) }} {{ chip_urgencia(t.urgencia) }}</span>
+    </div>
+    <div class="text-secondary small">{{ t.sala.nombre }} · hace {{ t.creado_en|hace }}{% if t.estado == 'Resuelto' %} · <b class="text-success">Falta su confirmación de cierre</b>{% endif %}</div>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}

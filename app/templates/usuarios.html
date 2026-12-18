@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<h1 class="h4">Usuarios</h1>
+<form method="post" class="tl-card mb-3 row g-2 align-items-end">
+  {{ csrf() }}
+  <div class="col-12 col-md-3"><label class="form-label" for="usuario">Usuario</label><input class="form-control" id="usuario" name="usuario" maxlength="40" required></div>
+  <div class="col-12 col-md-4"><label class="form-label" for="nombre">Nombre</label><input class="form-control" id="nombre" name="nombre" maxlength="80" required></div>
+  <div class="col-6 col-md-3"><label class="form-label" for="rol">Rol</label>
+    <select class="form-select" id="rol" name="rol">{% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><button class="btn btn-tl w-100">Crear</button></div>
+  <div class="col-12 small text-secondary">Se genera una contraseña temporal que la persona debe cambiar al ingresar. Datos mínimos: solo usuario y nombre.</div>
+</form>
+<div class="tl-card p-0"><div class="table-responsive">
+<table class="table align-middle mb-0">
+  <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for u in usuarios %}
+    <tr>
+      <td>{{ u.usuario }}</td><td>{{ u.nombre }}</td><td>{{ u.rol }}</td><td>{{ 'Activo' if u.activo else 'Desactivado' }}</td>
+      <td class="text-end">
+        <form method="post" action="{{ url_for('admin.restablecer', user_id=u.id) }}" class="d-inline">{{ csrf() }}<button class="btn btn-sm btn-tl-outline">Restablecer clave</button></form>
+        {% if u.id != current_user.id %}
+        <form method="post" action="{{ url_for('admin.activar', user_id=u.id) }}" class="d-inline">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">{{ 'Desactivar' if u.activo else 'Activar' }}</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

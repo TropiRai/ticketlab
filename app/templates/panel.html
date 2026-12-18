@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import chip_estado, chip_urgencia %}
+{% block titulo %}Panel del encargado{% endblock %}
+{% block contenido %}
+<h1 class="h4">Panel del encargado</h1>
+<div class="row g-2 mb-3">
+  {% set colores = {'Nuevo': 'var(--tl-navy)', 'En atención': 'var(--tl-orange)', 'Resuelto': 'var(--tl-green)', 'Cerrado': 'var(--tl-grey)'} %}
+  {% for e in estados %}
+  <div class="col-6 col-md-3"><div class="contador" style="border-color: {{ colores[e] }}; color: {{ colores[e] }}"><b>{{ contadores[e] }}</b>{{ e }}</div></div>
+  {% endfor %}
+</div>
+<form class="tl-card mb-3 row g-2 align-items-end" method="get">
+  <div class="col-12 col-sm-4">
+    <label class="form-label" for="estado">Estado</label>
+    <select class="form-select" id="estado" name="estado">
+      <option value="" {{ 'selected' if estado_sel == '' }}>Activos (sin cerrar)</option>
+      <option value="todos" {{ 'selected' if estado_sel == 'todos' }}>Todos</option>
+      {% for e in estados %}<option value="{{ e }}" {{ 'selected' if estado_sel == e }}>{{ e }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-sm-4">
+    <label class="form-label" for="sala">Sala</label>
+    <select class="form-select" id="sala" name="sala">
+      <option value="">Todas</option>
+      {% for s in salas %}<option value="{{ s.id }}" {{ 'selected' if sala_sel == s.id|string }}>{{ s.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-sm-4"><button class="btn btn-tl w-100">Filtrar</button></div>
+</form>
+<div class="tl-card p-0">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>N.º</th><th>Urgencia</th><th>Falla</th><th>Sala o equipo</th><th>Docente</th><th>Estado</th><th>Hace</th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr>
+        <td><a href="{{ url_for('tickets.detalle', ticket_id=t.id) }}">#{{ t.id }}</a></td>
+        <td>{{ chip_urgencia(t.urgencia) }}</td>
+        <td>{{ t.categoria.nombre }}<div class="small text-secondary">{{ t.descripcion|truncate(60) }}</div></td>
+        <td>{{ t.sala.nombre }}{% if t.equipo %} · {{ t.equipo }}{% endif %}</td>
+        <td>{{ t.docente.nombre }}</td>
+        <td>{{ chip_estado(t.estado) }}</td>
+        <td>{{ t.creado_en|hace }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-secondary py-4">No hay solicitudes con este filtro.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+<p class="small text-secondary mt-2">Ordenado por urgencia y antigüedad.</p>
+{% endblock %}

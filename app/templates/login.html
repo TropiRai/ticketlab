@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-12 col-md-6 col-lg-4">
+  <div class="tl-card">
+    <h1 class="h4 mb-1">Ingresar</h1>
+    <p class="text-secondary">Avisa fácil. Nada se pierde.</p>
+    <form method="post">
+      {{ csrf() }}
+      <label class="form-label" for="usuario">Usuario</label>
+      <input class="form-control mb-3" id="usuario" name="usuario" autocomplete="username" autofocus required>
+      <label class="form-label" for="clave">Contraseña</label>
+      <input class="form-control mb-3" id="clave" name="clave" type="password" autocomplete="current-password" required>
+      <button class="btn btn-tl w-100">Ingresar</button>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

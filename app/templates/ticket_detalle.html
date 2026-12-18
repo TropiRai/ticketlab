@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import chip_estado, chip_urgencia, csrf %}
+{% block titulo %}Solicitud #{{ t.id }}{% endblock %}
+{% block contenido %}
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="tl-card">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <h1 class="h4">Solicitud #{{ t.id }}</h1>
+        <span>{{ chip_estado(t.estado) }} {{ chip_urgencia(t.urgencia) }}</span>
+      </div>
+      <dl class="row mb-0">
+        <dt class="col-5">Categoría</dt><dd class="col-7">{{ t.categoria.nombre }}</dd>
+        <dt class="col-5">Sala o equipo</dt><dd class="col-7">{{ t.sala.nombre }}{% if t.equipo %} · {{ t.equipo }}{% endif %}</dd>
+        <dt class="col-5">Descripción</dt><dd class="col-7">{{ t.descripcion }}</dd>
+        <dt class="col-5">Docente</dt><dd class="col-7">{{ t.docente.nombre }}</dd>
+        <dt class="col-5">Creada</dt><dd class="col-7">{{ t.creado_en|local }}</dd>
+        {% if t.resuelto_en %}<dt class="col-5">Tiempo hasta la solución</dt><dd class="col-7">{{ t.horas_hasta_solucion|duracion }}</dd>{% endif %}
+      </dl>
+    </div>
+    {% for estado, etiqueta, nota_obligatoria in acciones %}
+    <div class="tl-card mt-3">
+      <form method="post" action="{{ url_for('tickets.cambiar_estado', ticket_id=t.id) }}">
+        {{ csrf() }}
+        <input type="hidden" name="estado" value="{{ estado }}">
+        <label class="form-label">{{ 'Nota (obligatoria): ¿qué se hizo?' if nota_obligatoria else 'Nota (opcional)' }}</label>
+        <textarea class="form-control mb-2" name="nota" rows="2" maxlength="500" {{ 'required' if nota_obligatoria }}></textarea>
+        <button class="btn btn-tl w-100">{{ etiqueta }}</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% if puede_anotar and t.estado != 'Cerrado' %}
+    <div class="tl-card mt-3">
+      <form method="post" action="{{ url_for('tickets.agregar_nota', ticket_id=t.id) }}">
+        {{ csrf() }}
+        <label class="form-label">Agregar nota al historial</label>
+        <textarea class="form-control mb-2" name="nota" rows="2" maxlength="500" required></textarea>
+        <button class="btn btn-tl-outline w-100">Agregar nota</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="tl-card">
+      <h2 class="h5">Historial de cambios</h2>
+      <p class="small text-secondary">Queda registrado con fecha, hora y responsable; no se puede borrar.</p>
+      <ul class="linea-tiempo mb-0">
+      {% for h in t.historial %}
+        <li class="{{ {'Nuevo': 'estado-nuevo', 'En atención': 'estado-atencion', 'Resuelto': 'estado-resuelto'}.get(h.estado_nuevo, '') }}">
+          <b>{{ h.fecha_hora|local }} · {{ h.estado_nuevo }}</b>
+          <div class="small text-secondary">{{ h.usuario.nombre }}{% if h.estado_anterior == h.estado_nuevo %} (nota){% endif %}</div>
+          {% if h.nota %}<div>{{ h.nota }}</div>{% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

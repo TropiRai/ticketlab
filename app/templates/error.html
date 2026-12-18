@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ codigo }}{% endblock %}
+{% block contenido %}
+<div class="tl-card text-center"><h1 class="h3">{{ codigo }}</h1><p>{{ mensaje }}</p><a class="btn btn-tl" href="{{ url_for('auth.inicio') }}">Ir al inicio</a></div>
+{% endblock %}

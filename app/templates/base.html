@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inicio{% endblock %} · TicketLab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ticketlab.css') }}">
+</head>
+<body>
+{% from '_macros.html' import csrf %}
+<header class="tl-header mb-4">
+  <div class="container py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <a class="tl-brand" href="{{ url_for('auth.inicio') }}">Ticket<span>Lab</span></a>
+    {% if current_user.is_authenticated %}
+    <nav class="tl-nav d-flex flex-wrap gap-1">
+      {% if current_user.rol in ('docente', 'encargado') %}
+        <a href="{{ url_for('tickets.nuevo') }}">Nuevo aviso</a>
+        <a href="{{ url_for('tickets.mis_tickets') }}">Mis solicitudes</a>
+      {% endif %}
+      {% if current_user.rol == 'encargado' %}
+        <a href="{{ url_for('tickets.panel') }}">Panel</a>
+        <a href="{{ url_for('admin.usuarios') }}">Usuarios</a>
+        <a href="{{ url_for('admin.catalogos') }}">Catálogos</a>
+      {% endif %}
+      {% if current_user.rol in ('encargado', 'consulta') %}
+        <a href="{{ url_for('reports.reporte') }}">Reporte</a>
+      {% endif %}
+    </nav>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="d-flex align-items-center gap-2 m-0">
+      {{ csrf() }}
+      <small>{{ current_user.nombre }}</small>
+      <a class="small" href="{{ url_for('auth.cambiar_clave') }}">Clave</a>
+      <button class="btn btn-sm btn-outline-light">Salir</button>
+    </form>
+    {% endif %}
+  </div>
+</header>
+<main class="container pb-5">
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, texto in mensajes %}
+      <div class="alert alert-{{ categoria }}" role="alert">{{ texto }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

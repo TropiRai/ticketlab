@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block titulo %}Reporte{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h4 m-0">Reporte para UTP y Dirección</h1>
+  <a class="btn btn-tl-outline" href="{{ url_for('reports.exportar', desde=desde, hasta=hasta) }}">Descargar planilla (CSV)</a>
+</div>
+<form class="tl-card mb-3 row g-2 align-items-end" method="get">
+  <div class="col-6 col-md-4"><label class="form-label" for="desde">Desde</label><input class="form-control" type="date" id="desde" name="desde" value="{{ desde }}"></div>
+  <div class="col-6 col-md-4"><label class="form-label" for="hasta">Hasta</label><input class="form-control" type="date" id="hasta" name="hasta" value="{{ hasta }}"></div>
+  <div class="col-12 col-md-4"><button class="btn btn-tl w-100">Aplicar período</button></div>
+</form>
+<div class="row g-2 mb-3">
+  <div class="col-6 col-md-3"><div class="tile"><b>{{ m.total }}</b><small>Solicitudes del período</small></div></div>
+  <div class="col-6 col-md-3"><div class="tile"><b>{{ m.horas_medias_solucion|duracion }}</b><small>Tiempo medio hasta la solución ({{ m.n_resueltos }} resueltas)</small></div></div>
+  <div class="col-6 col-md-3"><div class="tile"><b>{{ ('%.0f %%' % m.pct_historial_completo) if m.pct_historial_completo is not none else '—' }}</b><small>Tickets con historial completo</small></div></div>
+  <div class="col-6 col-md-3"><div class="tile"><b>{{ ('%.0f s' % m.segundos_medios_creacion) if m.segundos_medios_creacion is not none else '—' }}</b><small>Tiempo medio para crear un ticket</small></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-md-6">
+    <div class="tl-card"><h2 class="h6">Solicitudes por estado</h2>
+      {% set mx = (m.por_estado.values()|max) or 1 %}
+      {% for e in estados %}
+      <div class="d-flex align-items-center gap-2 mb-1"><span style="width:6.5rem">{{ e }}</span>
+        <div class="barra" style="width: {{ 100 * m.por_estado[e] / mx * 0.7 }}%"></div><b>{{ m.por_estado[e] }}</b></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="tl-card"><h2 class="h6">Fallas por categoría</h2>
+      {% set mc = (m.por_categoria|map(attribute=1)|max) if m.por_categoria else 1 %}
+      {% for nombre, n in m.por_categoria %}
+      <div class="d-flex align-items-center gap-2 mb-1"><span style="width:10rem" class="small">{{ nombre }}</span>
+        <div class="barra" style="width: {{ 100 * n / mc * 0.5 }}%"></div><b>{{ n }}</b></div>
+      {% else %}<span class="text-secondary">Sin datos.</span>{% endfor %}
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="tl-card"><h2 class="h6">Fallas recurrentes (3 o más en el período)</h2>
+      {% for nombre, n in m.recurrentes %}<div>{{ nombre }}: <b>{{ n }}</b></div>{% else %}<span class="text-secondary">No hay fallas recurrentes.</span>{% endfor %}
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="tl-card"><h2 class="h6">Solicitudes por sala</h2>
+      {% for nombre, n in m.por_sala %}<div>{{ nombre }}: <b>{{ n }}</b></div>{% else %}<span class="text-secondary">Sin datos.</span>{% endfor %}
+    </div>
+  </div>
+</div>
+<p class="small text-secondary mt-3">Los tiempos son horas corridas. La planilla CSV permite calcular horas hábiles y comparar con la línea base.</p>
+{% endblock %}

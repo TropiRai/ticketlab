@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block titulo %}Catálogos{% endblock %}
+{% block contenido %}
+<h1 class="h4">Catálogos</h1>
+<div class="row g-3">
+  {% for titulo, tipo, items in (('Categorías de falla', 'categoria', categorias), ('Salas', 'sala', salas)) %}
+  <div class="col-12 col-md-6"><div class="tl-card">
+    <h2 class="h6">{{ titulo }}</h2>
+    <ul>{% for i in items %}<li>{{ i.nombre }}</li>{% endfor %}</ul>
+    <form method="post" class="d-flex gap-2">{{ csrf() }}
+      <input type="hidden" name="tipo" value="{{ tipo }}">
+      <input class="form-control" name="nombre" maxlength="60" placeholder="Nuevo elemento" required>
+      <button class="btn btn-tl">Agregar</button>
+    </form>
+  </div></div>
+  {% endfor %}
+</div>
+{% endblock %}

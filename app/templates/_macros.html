@@ -1,0 +1,9 @@
+{% macro chip_estado(estado) -%}
+{% set clases = {'Nuevo': 'estado-nuevo', 'En atención': 'estado-atencion', 'Resuelto': 'estado-resuelto', 'Cerrado': 'estado-cerrado'} %}
+<span class="chip {{ clases[estado] }}">{{ estado }}</span>
+{%- endmacro %}
+{% macro chip_urgencia(urgencia) -%}
+{% set clases = {'Alta': 'urg-alta', 'Media': 'urg-media', 'Baja': 'urg-baja'} %}
+<span class="chip {{ clases[urgencia] }}">{{ urgencia }}</span>
+{%- endmacro %}
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
